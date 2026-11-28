@@ -149,6 +149,47 @@ main { overflow-x:clip; }   /* the tilted phones may run off the screen edge, bu
 .lights span { display:inline-flex; align-items:center; gap:8px; padding:7px 14px 7px 12px; border-radius:999px; background:var(--surface); box-shadow:var(--shadow-1); font-size:15px; font-weight:600; }
 .lights i { width:11px; height:11px; border-radius:50%; }
 
+/* add it to your phone: pick a device, then a browser. Radio buttons and CSS only, so it needs no script.
+   Browsers that can't do :has() simply show every set of steps one after another. */
+.pick { margin-top:32px; }
+.pick fieldset { border:0; margin:0; padding:0; min-width:0; }
+.sr { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.seg { display:none; flex-wrap:wrap; gap:10px; margin:0 0 16px; }
+.seg input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }   /* hidden to the eye, still reachable with the keyboard */
+.seg label { display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:0 20px 0 16px; border-radius:999px; background:var(--surface); box-shadow:var(--shadow-1); font-weight:680; font-size:16px; cursor:pointer; user-select:none; }
+.seg input:checked + label { background:var(--solid); color:var(--on-solid); }
+.seg input:focus-visible + label { outline:2px solid var(--text); outline-offset:3px; }
+.seg label:hover { filter:brightness(.97); }
+.seg input:checked + label:hover { filter:brightness(1.08); }
+.seg.sub { margin-bottom:20px; }
+.seg.sub label { min-height:42px; padding:0 18px; font-size:15px; font-weight:650; background:transparent; box-shadow:none; border:1.5px solid var(--border); }
+.seg.sub input:checked + label { background:var(--surface); color:var(--text); border-color:var(--text); }
+.cardb + .cardb { margin-top:36px; }
+.cardb .steps { margin-top:0; }
+.cardb .ct { margin:0 0 14px; font-size:15px; font-weight:700; color:var(--muted); }
+.panel + .panel { margin-top:36px; }
+.alt { margin-top:22px; color:var(--muted); font-size:16px; }
+@supports selector(:has(a)) {
+  .seg { display:flex; }
+  .panel + .panel, .cardb + .cardb { margin-top:0; }
+  .pick .panel, .pick .cardb { display:none; }
+  .pick:has(#d-ios:checked) .p-ios,
+  .pick:has(#d-android:checked) .p-android,
+  .pick:has(#d-windows:checked) .p-windows,
+  .pick:has(#d-mac:checked) .p-mac { display:block; }
+  .p-ios:has(#b-ios-safari:checked) .c-ios-safari,
+  .p-ios:has(#b-ios-other:checked) .c-ios-other,
+  .p-android:has(#b-android-chrome:checked) .c-android-chrome,
+  .p-android:has(#b-android-samsung:checked) .c-android-samsung,
+  .p-android:has(#b-android-firefox:checked) .c-android-firefox,
+  .p-windows:has(#b-windows-edge:checked) .c-windows-edge,
+  .p-windows:has(#b-windows-chrome:checked) .c-windows-chrome,
+  .p-windows:has(#b-windows-firefox:checked) .c-windows-firefox,
+  .p-mac:has(#b-mac-safari:checked) .c-mac-safari,
+  .p-mac:has(#b-mac-chromium:checked) .c-mac-chromium,
+  .p-mac:has(#b-mac-firefox:checked) .c-mac-firefox { display:block; }
+}
+
 /* questions: details and summary, so they open without any script */
 .faq { margin-top:28px; display:grid; gap:10px; max-width:760px; }
 .faq details { border-radius:var(--r-lg); background:var(--surface); box-shadow:var(--shadow-1); }
@@ -185,7 +226,7 @@ main { overflow-x:clip; }   /* the tilted phones may run off the screen edge, bu
       <p class="lede">TapBudget keeps track of your bills, paychecks and everyday spending for the month. Swipe through four cards to see where you stand.</p>
       <div class="ctas">
         <a class="pill dark big" href="../">Open TapBudget <span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-        <a class="pill light big" href="#install">Add it to your iPhone</a>
+        <a class="pill light big" href="#install">Add it to your phone</a>
       </div>
       <ul class="facts">
         <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Saved on your phone</li>
@@ -268,13 +309,138 @@ main { overflow-x:clip; }   /* the tilted phones may run off the screen edge, bu
 
   <section class="block" id="install" aria-labelledby="install-title">
     <div class="wrap">
-      <h2 id="install-title">Add it to your iPhone</h2>
-      <p class="intro">TapBudget runs in Safari. Add it to your Home Screen and it opens like an app.</p>
-      <ol class="steps">
-        <li><h3>Open it in Safari</h3><p>Go to TapBudget in Safari.</p></li>
-        <li><h3>Add to Home Screen</h3><p>Tap Share, then Add to Home Screen.</p></li>
-        <li><h3>Open it from the icon</h3><p>Use the new icon from now on. Safari keeps its own copy of your data, separate from the Home Screen app.</p></li>
-      </ol>
+      <h2 id="install-title">Add it to your phone</h2>
+      <p class="intro">TapBudget runs in your browser, so there is nothing to download. Add it to your Home Screen or desktop and it opens like an app. Pick your device and browser.</p>
+      <div class="pick">
+        <fieldset class="seg"><legend class="sr">Your device</legend>
+          <input type="radio" name="dev" id="d-ios" checked><label for="d-ios"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="10" height="14" x="3" y="8" rx="2" />
+  <path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4" />
+  <path d="M8 18h.01" /></svg>iPhone or iPad</label>
+          <input type="radio" name="dev" id="d-android"><label for="d-android"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+  <path d="M12 18h.01" /></svg>Android</label>
+          <input type="radio" name="dev" id="d-windows"><label for="d-windows"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" /></svg>Windows</label>
+          <input type="radio" name="dev" id="d-mac"><label for="d-mac"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" />
+  <path d="M20.054 15.987H3.946" /></svg>Mac</label>
+        </fieldset>
+        <div class="panel p-ios">
+          <fieldset class="seg sub"><legend class="sr">Your browser on iPhone or iPad</legend>
+            <input type="radio" name="br-ios" id="b-ios-safari" checked><label for="b-ios-safari">Safari</label>
+            <input type="radio" name="br-ios" id="b-ios-other"><label for="b-ios-other">Chrome, Edge or Firefox</label>
+          </fieldset>
+          <div class="cardb c-ios-safari">
+            <p class="ct">Safari on iPhone or iPad</p>
+            <ol class="steps">
+              <li><h3>Open it in Safari</h3><p>Go to TapBudget in Safari.</p></li>
+              <li><h3>Add to Home Screen</h3><p>Tap the Page Menu button next to the address bar, then Share. With the Bottom or Top tab layout, tap the Share button instead. Scroll down and tap Add to Home Screen. Not listed? Tap Edit Actions at the bottom of the list and add it.</p></li>
+              <li><h3>Tap Add, then open the icon</h3><p>Leave Open as Web App on, then tap Add. Use the new icon from now on. Safari keeps its own copy of your data, separate from the Home Screen app.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-ios-other">
+            <p class="ct">Chrome, Edge or Firefox on iPhone or iPad</p>
+            <ol class="steps">
+              <li><h3>Open it in your browser</h3><p>Go to TapBudget in Chrome, Edge or Firefox.</p></li>
+              <li><h3>Add to Home Screen</h3><p>Open the Share menu: in Chrome it’s beside the address bar, in Edge and Firefox it’s in the ••• menu. Then tap Add to Home Screen. Don’t see it? Open TapBudget in Safari instead.</p></li>
+              <li><h3>Open it from the icon</h3><p>Use the new icon from now on. The Home Screen app keeps its own copy of your data, separate from the browser.</p></li>
+            </ol>
+          </div>
+        </div>
+        <div class="panel p-android">
+          <fieldset class="seg sub"><legend class="sr">Your browser on Android</legend>
+            <input type="radio" name="br-android" id="b-android-chrome" checked><label for="b-android-chrome">Chrome</label>
+            <input type="radio" name="br-android" id="b-android-samsung"><label for="b-android-samsung">Samsung Internet</label>
+            <input type="radio" name="br-android" id="b-android-firefox"><label for="b-android-firefox">Firefox</label>
+          </fieldset>
+          <div class="cardb c-android-chrome">
+            <p class="ct">Chrome on Android</p>
+            <ol class="steps">
+              <li><h3>Open it in Chrome</h3><p>Go to TapBudget in Chrome.</p></li>
+              <li><h3>Choose Install app</h3><p>Tap ⋮ at the top right, then Install app. If you only see Add to Home screen, choose that.</p></li>
+              <li><h3>Open it from the icon</h3><p>Tap Install if asked. TapBudget appears with your other apps and opens like one.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-android-samsung">
+            <p class="ct">Samsung Internet on Android</p>
+            <ol class="steps">
+              <li><h3>Open it in Samsung Internet</h3><p>Go to TapBudget in Samsung Internet.</p></li>
+              <li><h3>Add it to your Home screen</h3><p>Tap the menu (☰), then Add page to, then Home screen.</p></li>
+              <li><h3>Open it from the icon</h3><p>Tap Add. The icon appears on your Home screen.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-android-firefox">
+            <p class="ct">Firefox on Android</p>
+            <ol class="steps">
+              <li><h3>Open it in Firefox</h3><p>Go to TapBudget in Firefox.</p></li>
+              <li><h3>Choose Install</h3><p>Tap ⋮ at the top right, then Install.</p></li>
+              <li><h3>Open it from the icon</h3><p>Tap Add. The icon appears on your Home screen.</p></li>
+            </ol>
+          </div>
+        </div>
+        <div class="panel p-windows">
+          <fieldset class="seg sub"><legend class="sr">Your browser on Windows</legend>
+            <input type="radio" name="br-windows" id="b-windows-edge" checked><label for="b-windows-edge">Edge</label>
+            <input type="radio" name="br-windows" id="b-windows-chrome"><label for="b-windows-chrome">Chrome</label>
+            <input type="radio" name="br-windows" id="b-windows-firefox"><label for="b-windows-firefox">Firefox</label>
+          </fieldset>
+          <div class="cardb c-windows-edge">
+            <p class="ct">Edge on Windows</p>
+            <ol class="steps">
+              <li><h3>Open it in Edge</h3><p>Go to TapBudget in Microsoft Edge.</p></li>
+              <li><h3>Install it as an app</h3><p>Click ⋯ at the top right, then Apps, then Install this site as an app.</p></li>
+              <li><h3>Open it from the icon</h3><p>Click Install. TapBudget opens in its own window, and you can pin it to the taskbar or Start.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-windows-chrome">
+            <p class="ct">Chrome on Windows</p>
+            <ol class="steps">
+              <li><h3>Open it in Chrome</h3><p>Go to TapBudget in Chrome.</p></li>
+              <li><h3>Click the install icon</h3><p>Click the install icon (a screen with a down arrow) at the right end of the address bar. You can also open ⋮, then Cast, save and share, then Install page as app.</p></li>
+              <li><h3>Open it from the icon</h3><p>Click Install. TapBudget opens in its own window, and you can pin it to the taskbar.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-windows-firefox">
+            <p class="ct">Firefox on Windows</p>
+            <ol class="steps">
+              <li><h3>Install it with Edge or Chrome</h3><p>Firefox doesn’t install web apps the same way. If you want an app icon, open TapBudget in Edge or Chrome.</p></li>
+              <li><h3>Or bookmark it</h3><p>Press Ctrl+D to bookmark TapBudget in Firefox.</p></li>
+              <li><h3>Or just use the tab</h3><p>TapBudget works fine in a normal Firefox tab, and your budget is saved in the browser.</p></li>
+            </ol>
+          </div>
+        </div>
+        <div class="panel p-mac">
+          <fieldset class="seg sub"><legend class="sr">Your browser on Mac</legend>
+            <input type="radio" name="br-mac" id="b-mac-safari" checked><label for="b-mac-safari">Safari</label>
+            <input type="radio" name="br-mac" id="b-mac-chromium"><label for="b-mac-chromium">Chrome or Edge</label>
+            <input type="radio" name="br-mac" id="b-mac-firefox"><label for="b-mac-firefox">Firefox</label>
+          </fieldset>
+          <div class="cardb c-mac-safari">
+            <p class="ct">Safari on Mac</p>
+            <ol class="steps">
+              <li><h3>Open it in Safari</h3><p>Go to TapBudget in Safari on macOS Sonoma or newer.</p></li>
+              <li><h3>Add it to the Dock</h3><p>Choose File, then Add to Dock…</p></li>
+              <li><h3>Open it from the icon</h3><p>Click Add. TapBudget gets its own icon in the Dock and opens in its own window.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-mac-chromium">
+            <p class="ct">Chrome or Edge on Mac</p>
+            <ol class="steps">
+              <li><h3>Open it in Chrome or Edge</h3><p>Go to TapBudget in Chrome or Edge.</p></li>
+              <li><h3>Install it as an app</h3><p>In Chrome, click the install icon at the right end of the address bar. In Edge, click ⋯, then Apps, then Install this site as an app.</p></li>
+              <li><h3>Open it from the icon</h3><p>Click Install. TapBudget opens in its own window, and you can keep it in the Dock.</p></li>
+            </ol>
+          </div>
+          <div class="cardb c-mac-firefox">
+            <p class="ct">Firefox on Mac</p>
+            <ol class="steps">
+              <li><h3>Install it with Edge or Chrome</h3><p>Firefox doesn’t install web apps the same way. If you want an app icon, open TapBudget in Edge or Chrome.</p></li>
+              <li><h3>Or bookmark it</h3><p>Press Cmd+D to bookmark TapBudget in Firefox.</p></li>
+              <li><h3>Or just use the tab</h3><p>TapBudget works fine in a normal Firefox tab, and your budget is saved in the browser.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <p class="alt">Rather not install anything? TapBudget also works in a normal browser tab. <a href="../">Open TapBudget</a></p>
       <div class="lights" aria-label="What the health light means">
         <span><i style="background:var(--green)"></i>Green: all clear</span>
         <span><i style="background:var(--amber)"></i>Amber: due soon, over budget or a low balance</span>
