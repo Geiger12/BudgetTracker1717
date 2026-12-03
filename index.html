@@ -225,6 +225,8 @@ section.group, #schedule:not(:empty), #planned:not(:empty), #where:not(:empty), 
 .fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:var(--s3); }
 .fields label { display:flex; flex-direction:column; gap:var(--s1); font-size:var(--fs-sm); color:var(--text-muted); }
 .fields input, .fields select { width:100%; }
+.fields label.checkline { flex-direction:row; align-items:center; gap:var(--s2); grid-column:1 / -1; color:var(--text); }
+.fields label.checkline input { width:20px; flex:none; }
 .actions { display:flex; gap:var(--s2); margin-top:var(--s4); flex-wrap:wrap; }
 .empty { padding:var(--s5) var(--s4); text-align:center; color:var(--text-muted); }
 .foot-note { margin-top:var(--s5); padding:0 var(--s1); }
@@ -417,6 +419,23 @@ section.group, #schedule:not(:empty), #planned:not(:empty), #where:not(:empty), 
 
 /* ===== spending + insights ===== */
 .spendcard { margin-top:var(--s3); padding:var(--s4); }
+.segtabs { display:flex; padding:4px; margin-top:var(--s3); border-radius:var(--r-pill); background:var(--surface-2); }
+.segtabs button { flex:1; min-height:42px; border:0; border-radius:var(--r-pill); background:none; color:var(--text); font-size:var(--fs-sm); font-weight:600; }
+.segtabs button[aria-selected="true"] { background:var(--solid); color:var(--on-solid); font-weight:750; }
+.bigstats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--s3); }
+.bigstats .v { font-size:20px; font-weight:780; font-variant-numeric:tabular-nums; }
+.bigcard { margin-top:var(--s3); padding:var(--s4); }
+.bigrow { display:flex; justify-content:space-between; align-items:center; gap:var(--s2); }
+.bigrow.sub { margin-top:4px; color:var(--text-muted); font-size:var(--fs-sm); }
+.bigname { font-size:17px; }
+.bigchip { flex:none; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:var(--r-pill); background:var(--surface-2); color:var(--text); }
+.bigchip.paid { background:var(--ok-soft); color:var(--ok); }
+.bigchip.part { background:var(--warn-soft); color:var(--warn); }
+.bigpays { list-style:none; margin:var(--s3) 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:var(--fs-sm); }
+.bigpays li { display:flex; justify-content:space-between; align-items:center; gap:var(--s2); }
+.bigpays li.muted { color:var(--text-muted); }
+.bigpayform { margin-top:var(--s3); }
+.bigadd { width:100%; margin-top:var(--s3); border:1px dashed var(--border); background:transparent; }
 .spendcard .l, .glance .l { color:var(--text-muted); font-size:var(--fs-xs); font-weight:600; }
 .spendcard .v, .glance .v { font-size:24px; font-weight:800; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
 .spendcard .v .of { font-size:var(--fs-sm); font-weight:500; letter-spacing:0; color:var(--text-muted); }
@@ -863,11 +882,11 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   const niceDate = (iso) => { const p = parseISO(iso); const w = new Date(Date.UTC(p.y, p.m, p.d)).getUTCDay(); return DOW[w] + ", " + MONTHS[p.m].slice(0, 3) + " " + p.d; };
   const fmt = (v) => { const n = Math.abs(v); const s = Number.isInteger(+n.toFixed(2)) ? n.toLocaleString("en-CA", { maximumFractionDigits: 0 }) : n.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (v < 0 ? "−$" : "$") + s; };
 
-  const state = { items: [], pay: new Map(), y: new Date().getFullYear(), m: new Date().getMonth(), manage: false, adding: false, ready: true, mode: "saved", note: "", budgets: {}, activeId: null, panel: false, pending: null, renaming: null, importText: "", sharing: false, importOpen: false, drawer: false, tab: "overview", billFilter: "all", spendFilter: "all", billView: "list", overdueCount: 0, themeOpen: false, easy: false, easyTab: "home", easyForm: null, easyConfirm: null, easyMonth: 0, cash: null, cashOpen: false, checkOpen: false, loans: [], loanEdit: null, loanPay: null, ovCard: 0, billQuery: "", bill: null, billEdit: false, billList: null };
+  const state = { items: [], pay: new Map(), y: new Date().getFullYear(), m: new Date().getMonth(), manage: false, adding: false, ready: true, mode: "saved", note: "", budgets: {}, activeId: null, panel: false, pending: null, renaming: null, importText: "", sharing: false, importOpen: false, drawer: false, tab: "overview", billFilter: "all", spendFilter: "all", spendTab: "monthly", big: [], bigEdit: null, bigPay: null, billView: "list", overdueCount: 0, themeOpen: false, easy: false, easyTab: "home", easyForm: null, easyConfirm: null, easyMonth: 0, cash: null, cashOpen: false, checkOpen: false, loans: [], loanEdit: null, loanPay: null, ovCard: 0, billQuery: "", bill: null, billEdit: false, billList: null };
   let itemsCol = null, payCol = null;
 
   /* ---------- storage: this device's localStorage, one entry holding every budget ---------- */
-  const APP_VERSION = "34";                                        // keep equal to the number in sw.js (CACHE = "tapbudget-v34")
+  const APP_VERSION = "36";                                        // keep equal to the number in sw.js (CACHE = "tapbudget-v36")
   const KEY = "budget-tracker:v2", OLD_KEY = "budget-tracker:v1";
   const TYPES = ["income", "bill", "variable"];
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -879,6 +898,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
     state.items = Array.isArray(b.items) ? b.items : [];
     state.pay = new Map(Object.entries(b.pay || {}));
     state.loans = Array.isArray(b.loans) ? b.loans : []; state.cash = cleanCash(b.cash) || defaultCash(); state.loanEdit = null; state.loanPay = null;
+    state.big = Array.isArray(b.big) ? b.big.map(cleanBig).filter(Boolean) : []; state.bigEdit = null; state.bigPay = null;
   }
   function load() {
     let fresh = false, seeded = false, added = false;
@@ -902,7 +922,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   }
   function persist() {
     const b = state.budgets[state.activeId];
-    b.items = state.items; b.pay = Object.fromEntries(state.pay); b.loans = state.loans; b.cash = state.cash;
+    b.items = state.items; b.pay = Object.fromEntries(state.pay); b.loans = state.loans; b.cash = state.cash; b.big = state.big;
     if (state.mode === "local") return;
     try { localStorage.setItem(KEY, JSON.stringify({ version: 2, active: state.activeId, budgets: state.budgets, seeded: true })); }
     catch (e) { state.mode = "local"; }
@@ -933,9 +953,18 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
     if (STEP[it.freq]) { if (!ISO.test(x.anchor || "")) return null; it.anchor = x.anchor; }
     else if (it.type !== "variable") it.day = Math.min(31, Math.max(1, Math.round(num(x.day) || 1)));
     else { const dd = num(x.day); if (dd != null && dd >= 1 && dd <= 31) it.day = Math.round(dd); }          // optional for everyday spending
+    if (typeof x.month === "string" && /^\d{4}-\d{2}$/.test(x.month)) it.month = x.month;        // "just this month" items
     if (x.recurring === true && it.type !== "variable") { it.recurring = true; it.autoSince = ISO.test(x.autoSince || "") ? x.autoSince : todayISO(); }
     return it;
   }
+  function cleanBig(x) {                                            // a big cost: a total, a due date, and the payments made toward it
+    if (!x || typeof x.id !== "string" || !x.id || num(x.total) == null || x.total < 0) return null;
+    const pays = (Array.isArray(x.payments) ? x.payments : []).filter((q) => q && ISO.test(q.on || "") && num(q.amt) != null && q.amt >= 0)
+      .map((q) => ({ id: str(q.id, 80) || uid(), on: q.on, amt: q.amt, note: str(q.note, 60) })).sort((a, b) => a.on.localeCompare(b.on));
+    return { id: str(x.id, 80), name: str(x.name, 60) || "Big cost", total: x.total, due: ISO.test(x.due || "") ? x.due : todayISO(), payments: pays };
+  }
+  const bigPaid = (c) => Math.round(c.payments.reduce((s, q) => s + q.amt, 0) * 100) / 100;
+  const bigLeft = (c) => Math.max(0, Math.round((c.total - bigPaid(c)) * 100) / 100);
   function cleanLoan(x) {
     if (!x || typeof x.id !== "string" || !x.id) return null;
     const total = num(x.total), balance = num(x.balance), payment = num(x.payment);
@@ -958,7 +987,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   async function backup() {
     persist();
     const name = curName();
-    const data = JSON.stringify({ app: "budget-tracker", version: 2, name, items: state.items, pay: Object.fromEntries(state.pay), loans: state.loans, cash: state.cash }, null, 2);
+    const data = JSON.stringify({ app: "budget-tracker", version: 2, name, items: state.items, pay: Object.fromEntries(state.pay), loans: state.loans, cash: state.cash, big: state.big }, null, 2);
     const fileName = "budget-" + slug(name) + "-" + todayISO() + ".json";
     const file = new File([data], fileName, { type: "application/json" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -975,10 +1004,11 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
     try {
       const items = (Array.isArray(d.items) ? d.items : []).map(cleanItem).filter(Boolean);
       const loans = Array.isArray(d.loans) ? d.loans.map(cleanLoan).filter(Boolean) : null;
-      if (!items.length && !(loans && loans.length)) throw new Error("no items");
+      const big = Array.isArray(d.big) ? d.big.map(cleanBig).filter(Boolean) : null;
+      if (!items.length && !(loans && loans.length) && !(big && big.length)) throw new Error("no items");
       const fromFile = String(fileName || "").replace(/\.json$/i, "").replace(/^budget-/, "").replace(/-\d{4}-\d{2}-\d{2}$/, "").replace(/[-_]+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
       const name = str(d.name, 60).trim() || fromFile || "Imported budget";
-      state.pending = { name, items, pay: cleanPay(d.pay, items), loans, cash: d.cash ? cleanCash(d.cash) : null, fileName: fileName || "pasted text" };
+      state.pending = { name, items, pay: cleanPay(d.pay, items), loans, big, cash: d.cash ? cleanCash(d.cash) : null, fileName: fileName || "pasted text" };
       if (state.easy) { state.easy = false; document.documentElement.removeAttribute("data-easy"); }      // the import prompt lives in the full app
       state.note = ""; state.panel = false; state.importOpen = false; state.sharing = false; render();
       const rh = document.getElementById("restoreHost"); if (rh && rh.scrollIntoView) rh.scrollIntoView({ block: "nearest" });
@@ -1004,7 +1034,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   }
   function payload(withHistory) {
     persist();
-    return { app: "budget-tracker", version: 2, name: curName(), items: state.items, pay: withHistory ? Object.fromEntries(state.pay) : {}, loans: withHistory ? state.loans : state.loans.map(({ asOf, seen, ...rest }) => rest), ...(withHistory ? { cash: state.cash } : {}) };
+    return { app: "budget-tracker", version: 2, name: curName(), items: state.items, pay: withHistory ? Object.fromEntries(state.pay) : {}, loans: withHistory ? state.loans : state.loans.map(({ asOf, seen, ...rest }) => rest), big: withHistory ? state.big : state.big.map((c) => ({ ...c, payments: [] })), ...(withHistory ? { cash: state.cash } : {}) };
   }
   async function makeLink(withHistory) { return location.href.split("#")[0] + "#b=" + await toToken(payload(withHistory)); }
   async function importText(text) {
@@ -1041,7 +1071,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
       if (samples.length === 1 && Object.keys(state.budgets).length === 1) delete state.budgets[samples[0]];     // a lone, untouched example makes way
       const taken = Object.values(state.budgets).map((b) => b.name.toLowerCase());
       if (taken.includes(label.toLowerCase())) { let n = 2; while (taken.includes((label + " (" + n + ")").toLowerCase())) n++; label += " (" + n + ")"; }
-      state.budgets[id] = { name: label, items: p.items, pay: p.pay, loans: p.loans || [], ...(p.cash ? { cash: p.cash } : {}) };
+      state.budgets[id] = { name: label, items: p.items, pay: p.pay, loans: p.loans || [], big: p.big || [], ...(p.cash ? { cash: p.cash } : {}) };
     } else {
       id = target; const b = state.budgets[id]; label = b.name;
       if (mode === "merge") {
@@ -1049,8 +1079,9 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
         for (const i of p.items) map.set(i.id, i);
         b.items = Array.from(map.values()); b.pay = { ...(b.pay || {}), ...p.pay };
         if (p.loans) { const lm = new Map((b.loans || []).map((l) => [l.id, l])); for (const l of p.loans) lm.set(l.id, l); b.loans = Array.from(lm.values()); }
+        if (p.big) { const bm = new Map((b.big || []).map((c) => [c.id, c])); for (const c of p.big) bm.set(c.id, c); b.big = Array.from(bm.values()); }
         if (p.cash) { const old = cleanCash(b.cash) || defaultCash(); b.cash = { starts: { ...old.starts, ...p.cash.starts }, warn: p.cash.warn, carry: p.cash.carry, follow: p.cash.follow, spend: p.cash.spend, actuals: cleanActuals([...old.actuals, ...p.cash.actuals]) }; }
-      } else { b.items = p.items; b.pay = p.pay; if (p.loans) b.loans = p.loans; if (p.cash) b.cash = p.cash; }
+      } else { b.items = p.items; b.pay = p.pay; if (p.loans) b.loans = p.loans; if (p.big) b.big = p.big; if (p.cash) b.cash = p.cash; }
     }
     state.activeId = id; loadActive();
     state.pending = null; state.panel = false; state.manage = false; state.adding = false;
@@ -1127,6 +1158,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   /* ---------- schedule ---------- */
   function occurrences(item, y, m) {
     const out = [];
+    if (item.month && item.month !== y + "-" + pad(m + 1)) return out;            // "just this month" items exist in their own month only
     if (item.type === "variable") { out.push({ item, due: null, key: item.id + "_" + y + "-" + pad(m + 1) }); return out; }
     const step = STEP[item.freq];
     if (step && item.anchor) {
@@ -1796,11 +1828,17 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   function monthSteps(y, m, cash) {                                // bills, money in and everyday spending for a month, in date order (money in first on the same day)
     const rows = [], vars = [];
     for (const it of state.items) {
-      if (it.type === "variable") { vars.push(it); continue; }
+      if (it.type === "variable") { if (!it.month || it.month === y + "-" + pad(m + 1)) vars.push(it); continue; }
       if (it.type !== "income" && it.type !== "bill") continue;
       for (const o of occurrences(it, y, m)) { const pr = state.pay.get(o.key), amt = pr && isNum(+pr.amt) ? +pr.amt : it.amount; rows.push({ due: o.due, name: it.name, amt: it.type === "income" ? amt : -amt, inc: it.type === "income" }); }
     }
     if (vars.length && !(cash && cash.spend === false)) rows.push(...spendSteps(y, m, vars));
+    const ym = y + "-" + pad(m + 1), tISO = todayISO();
+    for (const c of state.big) {
+      for (const q of c.payments) if (q.on.slice(0, 7) === ym) rows.push({ due: q.on, name: c.name, amt: -q.amt, inc: false });
+      const left = bigLeft(c), when = c.due < tISO ? tISO : c.due;
+      if (left > 0 && when.slice(0, 7) === ym) rows.push({ due: when, name: c.name + " (to pay)", amt: -left, inc: false });
+    }
     return rows.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (b.inc ? 1 : 0) - (a.inc ? 1 : 0) || a.name.localeCompare(b.name)));
   }
   function endFrom(v, y, m, cash) {                                // a month's ending balance, given where it started and any chequing balances typed in it
@@ -2158,7 +2196,7 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
     const gotIn = ins.filter((r) => r.paid).reduce((sum, r) => sum + (r.p && isNum(+r.p.amt) ? +r.p.amt : r.it.amount), 0);
     const cm = cashModel(mo.y, mo.m, state.cash), mon = MONTHS[mo.m].slice(0, 3), real = cm.st.kind !== "unset";
     let spent = 0, budget = 0, vars = 0;
-    for (const it of state.items) if (it.type === "variable") { vars++; budget += it.amount; const pr = state.pay.get(it.id + "_" + ymKey(mo.y, mo.m)); if (pr && isNum(+pr.amt)) spent += +pr.amt; }
+    for (const it of state.items) if (it.type === "variable" && (!it.month || it.month === ymKey(mo.y, mo.m))) { vars++; budget += it.amount; const pr = state.pay.get(it.id + "_" + ymKey(mo.y, mo.m)); if (pr && isNum(+pr.amt)) spent += +pr.amt; }
     const level = late.length || (real && cm.below0) ? "bad" : soon.length || (real && cm.under) ? "warn" : "good";
     const plural = (n, one, many) => (n === 1 ? "1 " + one : n + " " + many);
     const head = late.length ? plural(late.length, "bill is late", "bills are late") : real && cm.below0 ? "Your balance may run short" : soon.length ? plural(soon.length, "bill is due soon", "bills are due soon") : real && cm.under ? "Watch your balance" : "Everything looks good";
@@ -2325,7 +2363,8 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
   /* ---------- loans ---------- */
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const ordinal = (n) => { const q = ["th", "st", "nd", "rd"], v = n % 100; return n + (q[(v - 20) % 10] || q[v] || q[0]); };
-  const freqWords = (it) => {                                       // "Every Friday", "Every 2 weeks", "Monthly on the 5th"
+  const freqWords = (it) => {                                       // "Every Friday", "Every 2 weeks", "Monthly on the 5th", "Just December 2026, on the 5th"
+    if (it.month) { const [yy, mm] = it.month.split("-").map(Number); return "Just " + MONTHS[mm - 1] + " " + yy + (it.day ? ", on the " + ordinal(it.day) : ""); }
     if (it.freq === "biweekly") return "Every 2 weeks";
     if (it.freq === "weekly") {
       if (!it.anchor) return "Every week";
@@ -2771,11 +2810,12 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
       if (TABS.some((x) => x[0] === u.tab)) state.tab = u.tab;
       if (["all", "unpaid", "paid", "overdue"].includes(u.billFilter)) state.billFilter = u.billFilter;
       if (["all", "over", "within"].includes(u.spendFilter)) state.spendFilter = u.spendFilter;
+      if (["monthly", "once", "big"].includes(u.spendTab)) state.spendTab = u.spendTab;
       if (["list", "schedule"].includes(u.billView)) state.billView = u.billView;
       if ([0, 1, 2].includes(u.ovCard)) state.ovCard = u.ovCard;
     } catch (e) { /* first run, or storage unavailable */ }
   }
-  function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ tab: state.tab, billFilter: state.billFilter, spendFilter: state.spendFilter, billView: state.billView, ovCard: state.ovCard })); } catch (e) { /* keep going */ } }
+  function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ tab: state.tab, billFilter: state.billFilter, spendFilter: state.spendFilter, spendTab: state.spendTab, billView: state.billView, ovCard: state.ovCard })); } catch (e) { /* keep going */ } }
   function setTab(id) { state.tab = id; saveUI(); render(); window.scrollTo(0, 0); measureChrome(); }
 
   function renderTabs() {
@@ -2844,18 +2884,94 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
 
   function renderSpendingView(c) {
     const sh = $("spendSummary"), fh = $("spendFilters"), lh = $("spendList"); [sh, fh, lh].forEach((e) => e.replaceChildren());
-    if (!state.items.length) { lh.append(emptyNote("Nothing here yet. Use Add item in the menu to get started.")); return; }
-    if (!c.vars.length) { lh.append(emptyNote("No everyday spending items yet. Use Add item in the menu and choose Everyday spending.")); return; }
-    const over = c.varSpent > c.varBudget, pct = c.varBudget ? Math.round(c.varSpent / c.varBudget * 100) : 0;
-    sh.append(h("div", { class: "card spendcard" }, h("div", { class: "l" }, "Spent this month"),
-      h("div", { class: "v" }, fmt(c.varSpent), h("span", { class: "of" }, " of " + fmt(c.varBudget))),
+    const tabs = [["monthly", "Every month"], ["once", "One-time"], ["big", "Big costs"]], mon = MONTHS[state.m];
+    sh.append(h("div", { class: "segtabs", role: "tablist", "aria-label": "Kind of spending" }, tabs.map(([v, l]) => h("button", { role: "tab", "aria-selected": String(state.spendTab === v),
+      onclick: () => { state.spendTab = v; state.bigEdit = null; state.bigPay = null; state.bigDel = null; saveUI(); render(); } }, l))));
+    if (state.spendTab === "big") { renderBig(sh, lh); return; }
+    const once = state.spendTab === "once", vars = c.vars.filter((o) => (once ? !!o.item.month : !o.item.month));
+    if (!vars.length) {
+      lh.append(emptyNote(once ? "No one-time costs in " + mon + ". Use Add item, choose Everyday spending and tick Just " + mon + " " + state.y + "."
+        : "No monthly spending budgets yet. Use Add item in the menu and choose Everyday spending."));
+      return;
+    }
+    const spent = vars.reduce((t, o) => t + (c.paidAmt(o) || 0), 0), budget = vars.reduce((t, o) => t + o.item.amount, 0);
+    const over = spent > budget, pct = budget ? Math.round(spent / budget * 100) : 0;
+    sh.append(h("div", { class: "card spendcard" }, h("div", { class: "l" }, once ? "One-time costs in " + mon : "Spent this month"),
+      h("div", { class: "v" }, fmt(spent), h("span", { class: "of" }, " of " + fmt(budget))),
       h("div", { class: "bar" + (over ? " over" : ""), role: "img", "aria-label": pct + " percent of the budget used" }, h("i", { style: "width:" + Math.min(100, pct) + "%" })),
-      h("div", { class: "sub", style: "margin-top:6px" }, over ? fmt(c.varSpent - c.varBudget) + " over budget" : fmt(c.varBudget - c.varSpent) + " left")));
+      h("div", { class: "sub", style: "margin-top:6px" }, over ? fmt(spent - budget) + " over budget" : fmt(budget - spent) + " left")));
     const isOver = (o) => (c.paidAmt(o) || 0) > o.item.amount;
-    const counts = { all: c.vars.length, over: c.vars.filter(isOver).length, within: c.vars.filter((o) => !isOver(o)).length };
+    const counts = { all: vars.length, over: vars.filter(isOver).length, within: vars.filter((o) => !isOver(o)).length };
     fh.append(chips([["all", "All"], ["over", "Over budget"], ["within", "Within budget"]], state.spendFilter, (v) => { state.spendFilter = v; saveUI(); render(); }, counts, "Filter spending"));
-    const list = c.vars.filter((o) => state.spendFilter === "over" ? isOver(o) : state.spendFilter === "within" ? !isOver(o) : true);
-    lh.append(list.length ? group("Everyday spending", list.map(vrow), "Enter what you’ve spent so far", "primary") : emptyNote(state.spendFilter === "over" ? "Nothing is over budget." : "Every item is over budget."));
+    const list = vars.filter((o) => state.spendFilter === "over" ? isOver(o) : state.spendFilter === "within" ? !isOver(o) : true);
+    lh.append(list.length ? group(once ? "Just " + mon : "Every month", list.map(vrow), "Enter what you’ve spent so far", "primary") : emptyNote(state.spendFilter === "over" ? "Nothing is over budget." : "Every item is over budget."));
+  }
+
+  /* big costs: a large cost paid in one or more payments. Each payment sits on the cash flow on its day, and what is left on the due day. */
+  function renderBig(sh, lh) {
+    const list = state.big.slice().sort((a, b) => (bigLeft(a) > 0 ? 0 : 1) - (bigLeft(b) > 0 ? 0 : 1) || a.due.localeCompare(b.due));
+    const planned = list.reduce((t, x) => t + x.total, 0), paid = list.reduce((t, x) => t + Math.min(x.total, bigPaid(x)), 0);
+    const stat = (l, v) => h("div", {}, h("div", { class: "l" }, l), h("div", { class: "v" }, v));
+    sh.append(h("div", { class: "card spendcard bigstats" }, stat("Planned", fmt(planned)), stat("Paid so far", fmt(paid)), stat("Still to pay", fmt(Math.max(0, planned - paid)))));
+    const save = (c) => { const i = state.big.findIndex((x) => x.id === c.id); if (i >= 0) state.big[i] = c; else state.big.push(c); persist(); render(); };
+    const money2 = (t) => Math.round(t * 100) / 100;
+    const editForm = (c) => {
+      const f = { name: h("input", { type: "text", maxlength: "60", placeholder: "e.g. Car repair", value: c ? c.name : "" }),
+        total: h("input", { type: "number", step: "0.01", min: "0", inputmode: "decimal", placeholder: "0.00", value: c ? String(c.total) : "" }),
+        due: h("input", { type: "date", value: c ? c.due : todayISO() }) };
+      const err = h("div", { class: "sub", role: "alert" });
+      const ok = () => {
+        const nm = f.name.value.trim(), t = parseFloat(f.total.value);
+        if (!nm) { err.textContent = "Please enter a name."; return; }
+        if (!(t > 0)) { err.textContent = "Please enter the total cost."; return; }
+        if (!ISO.test(f.due.value)) { err.textContent = "Please pick the due date."; return; }
+        state.bigEdit = null; state.note = (c ? "Saved “" : "Added “") + nm + "”.";
+        save({ ...(c || { id: "big-" + uid(), payments: [] }), name: nm, total: money2(t), due: f.due.value });
+      };
+      const del = c && state.bigDel === c.id
+        ? [h("button", { class: "btn danger", onclick: () => { state.big = state.big.filter((z) => z.id !== c.id); state.bigEdit = null; state.bigDel = null; state.note = "Deleted “" + c.name + "”."; persist(); render(); } }, "Yes, delete it"),
+           h("p", { class: "sub", style: "flex-basis:100%;margin:0" }, "Its payments come off the cash flow too.")]
+        : c ? [h("button", { class: "btn danger", onclick: () => { state.bigDel = c.id; render(); } }, "Delete")] : [];
+      return h("div", { class: "card bigcard" }, h("h3", { style: "margin:0 0 var(--s3)" }, c ? "Edit big cost" : "Add a big cost"),
+        h("div", { class: "fields" }, h("label", {}, "Name", f.name), h("label", {}, "Total cost ($)", f.total), h("label", {}, "Due", f.due)),
+        c && c.payments.length ? h("ul", { class: "bigpays" }, c.payments.map((q) => h("li", {}, h("span", {}, niceDate(q.on) + " · " + fmt(q.amt) + (q.note ? " · " + q.note : "")),
+          h("button", { class: "linkbtn", "aria-label": "Remove the payment of " + fmt(q.amt) + " on " + niceDate(q.on), onclick: () => save({ ...c, payments: c.payments.filter((z) => z.id !== q.id) }) }, "Remove")))) : null,
+        err, h("div", { class: "actions" }, h("button", { class: "btn primary", onclick: ok }, "Save"), h("button", { class: "btn", onclick: () => { state.bigEdit = null; state.bigDel = null; render(); } }, "Cancel"), ...del));
+    };
+    const payForm = (c) => {
+      const f = { amt: h("input", { type: "number", step: "0.01", min: "0", inputmode: "decimal", value: String(bigLeft(c)) }), on: h("input", { type: "date", value: todayISO() }),
+        note: h("input", { type: "text", maxlength: "60", placeholder: "Optional, e.g. Deposit" }) };
+      const err = h("div", { class: "sub", role: "alert" });
+      const ok = () => {
+        const a = parseFloat(f.amt.value);
+        if (!(a > 0)) { err.textContent = "Please enter the amount you paid."; return; }
+        if (!ISO.test(f.on.value)) { err.textContent = "Please pick the day you paid it."; return; }
+        state.bigPay = null; state.note = fmt(a) + " paid toward “" + c.name + "”.";
+        save({ ...c, payments: [...c.payments, { id: "p-" + uid(), on: f.on.value, amt: money2(a), note: f.note.value.trim().slice(0, 60) }].sort((x, y) => x.on.localeCompare(y.on)) });
+      };
+      return h("div", { class: "bigpayform" }, h("div", { class: "fields" }, h("label", {}, "Amount ($)", f.amt), h("label", {}, "Paid on", f.on), h("label", {}, "Note", f.note)), err,
+        h("div", { class: "actions" }, h("button", { class: "btn primary", onclick: ok }, "Save payment"), h("button", { class: "btn", onclick: () => { state.bigPay = null; render(); } }, "Cancel")));
+    };
+    const out = [];
+    if (state.bigEdit === "new") out.push(editForm(null));
+    for (const x of list) {
+      if (state.bigEdit === x.id) { out.push(editForm(x)); continue; }
+      const pd = bigPaid(x), left = bigLeft(x), done = x.total > 0 && left === 0, st = done ? ["Paid", "paid"] : pd > 0 ? ["Part paid", "part"] : ["Planned", "planned"];
+      const pct = x.total ? Math.min(100, Math.round(pd / x.total * 100)) : 0, still = x.due < todayISO() ? todayISO() : x.due;
+      out.push(h("div", { class: "card bigcard" },
+        h("div", { class: "bigrow" }, h("strong", { class: "bigname" }, x.name), h("span", { class: "bigchip " + st[1] }, st[0])),
+        h("div", { class: "bigrow sub" }, h("span", {}, done ? "Paid in full" : "Due " + niceDate(x.due)), h("span", {}, fmt(pd) + " of " + fmt(x.total))),
+        h("div", { class: "bar t-accent", role: "img", "aria-label": pct + " percent paid" }, h("i", { style: "width:" + pct + "%" })),
+        x.payments.length ? h("ul", { class: "bigpays" }, x.payments.map((q) => h("li", {}, h("span", {}, niceDate(q.on) + (q.note ? " · " + q.note : "")), h("span", {}, fmt(q.amt)))),
+          left > 0 ? h("li", { class: "muted" }, h("span", {}, niceDate(still) + " · Still to pay"), h("span", {}, fmt(left))) : null) : null,
+        state.bigPay === x.id ? payForm(x) : h("div", { class: "actions" },
+          left > 0 ? h("button", { class: "btn primary", onclick: () => { state.bigPay = x.id; state.bigEdit = null; render(); } }, "Add a payment") : null,
+          h("button", { class: "btn", onclick: () => { state.bigEdit = x.id; state.bigPay = null; state.bigDel = null; render(); } }, "Edit"))));
+    }
+    if (!list.length && state.bigEdit !== "new") out.push(emptyNote("No big costs yet. A big cost, like a car repair, can be paid in parts. Each payment shows on the cash flow on its day."));
+    if (state.bigEdit !== "new") out.push(h("button", { class: "btn bigadd", onclick: () => { state.bigEdit = "new"; state.bigPay = null; render(); } }, "+ Add a big cost"));
+    out.push(h("p", { class: "sub", style: "margin:var(--s3) var(--s1) 0" }, "Big costs keep their payments from month to month, and a paid one stays here as a record. What is still to pay shows on the cash flow on its due date."));
+    lh.append(...out);
   }
 
   function renderInsights(c) {
@@ -3043,15 +3159,18 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
     f.day = h("input", { type: "number", min: "1", max: "31", placeholder: "1–31" });
     f.anchor = h("input", { type: "date", value: todayISO() });
     f.account = h("input", { type: "text", placeholder: "Optional", maxlength: "40" });
+    f.once = h("input", { type: "checkbox" });
+    const onceText = document.createTextNode(""), onceF = h("label", { class: "checkline" }, f.once, " ", onceText);
     const dayText = document.createTextNode("Due day of month"), dayF = h("label", {}, dayText, f.day), freqF = field("How often", f.freq), anchorF = field("First date", f.anchor);
     const typeHint = h("p", { class: "sub typehint" }), TYPE_HINTS = { bill: "A payment with a due date. Tick it when you pay it.", income: "Money coming in, like a paycheck. Tick it when it arrives.", variable: "A monthly budget you spend from, like groceries. Type what you have spent as you go. If it also has a date, add the day and the cash flow shows it on that date. Without a day, it is spread through the month." };
     const sync = () => {
-      const v = f.type.value === "variable", bi = !!STEP[f.freq.value] && !v;
-      freqF.hidden = v; dayF.hidden = bi; anchorF.hidden = !bi;
+      const once = f.once.checked, v = f.type.value === "variable", bi = !!STEP[f.freq.value] && !v && !once;
+      onceText.nodeValue = "Just " + MONTHS[state.m] + " " + state.y + " (it does not repeat)";
+      freqF.hidden = v || once; dayF.hidden = bi; anchorF.hidden = !bi;
       dayText.nodeValue = v ? "Day of the month (optional)" : "Due day of month"; f.day.placeholder = v ? "Optional, 1–31" : "1–31";
       typeHint.textContent = TYPE_HINTS[f.type.value];
     };
-    f.type.addEventListener("change", sync); f.freq.addEventListener("change", sync);
+    f.type.addEventListener("change", sync); f.freq.addEventListener("change", sync); f.once.addEventListener("change", sync);
     const err = h("div", { class: "sub", role: "alert" });
     const save = h("button", { class: "btn primary", onclick: () => {
       const name = f.name.value.trim(), amount = parseFloat(f.amount.value), type = f.type.value;
@@ -3059,12 +3178,13 @@ html[data-easy] .toast { bottom:calc(6.2em + env(safe-area-inset-bottom, 0px)); 
       if (isNaN(amount) || amount < 0) { err.textContent = "Please enter an amount."; return; }
       const it = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + "-" + Date.now().toString(36), name, type, amount, account: f.account.value.trim(), order: Math.max(0, ...state.items.map((x) => x.order || 0)) + 1 };
       if (type === "variable") { it.freq = "monthly"; if (f.day.value.trim() !== "") { const d = parseInt(f.day.value, 10); if (!(d >= 1 && d <= 31)) { err.textContent = "Please enter a day from 1 to 31, or leave it empty."; return; } it.day = d; } }
-      else if (STEP[f.freq.value]) { if (!f.anchor.value) { err.textContent = "Please pick the first date."; return; } it.freq = f.freq.value; it.anchor = f.anchor.value; }
+      else if (STEP[f.freq.value] && !f.once.checked) { if (!f.anchor.value) { err.textContent = "Please pick the first date."; return; } it.freq = f.freq.value; it.anchor = f.anchor.value; }
       else { const d = parseInt(f.day.value, 10); if (!(d >= 1 && d <= 31)) { err.textContent = "Please enter a due day from 1 to 31."; return; } it.freq = "monthly"; it.day = d; }
-      store.setItem(it); state.adding = false; state.note = "Added “" + it.name + "”."; render();
+      if (f.once.checked) it.month = ymKey(state.y, state.m);
+      store.setItem(it); state.adding = false; state.note = "Added “" + it.name + "”" + (it.month ? " for " + MONTHS[state.m] + " only." : "."); render();
     } }, "Save item");
     host.append(h("div", { class: "panel" }, h("h3", {}, "Add an item"),
-      h("div", { class: "fields" }, field("Name", f.name), field("Type", f.type), field("Amount ($)", f.amount), freqF, dayF, anchorF, field("Account", f.account)),
+      h("div", { class: "fields" }, field("Name", f.name), field("Type", f.type), field("Amount ($)", f.amount), freqF, dayF, anchorF, field("Account", f.account), onceF),
       typeHint, err, h("div", { class: "actions" }, save, h("button", { class: "btn", onclick: () => { state.adding = false; render(); } }, "Cancel"))));
     sync();
   }

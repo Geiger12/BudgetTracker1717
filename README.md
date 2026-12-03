@@ -16,7 +16,7 @@ If someone already has budgets saved, the example is added to their list once. *
 
   **Cash flow** is a waterfall of the month. It starts at your starting balance, steps up with each paycheck and down with each bill in date order, and ends at the projected balance on the last day. Everyday spending is in it too, as one orange step a week (see **Cash flow explorer** below). Paid items use what you actually paid, and unpaid ones use the planned amount. Below your **low balance line** the chart is shaded red, any step that ends there is outlined, and a flag marks the lowest point. Tap the **Start** pill on the card to set what is in your account on the 1st, move it with the quick −$500, −$100, +$100 and +$500 buttons, and set the low balance line (it starts at $500). The preview shows the lowest point and the ending balance before you save. With **Carry over each month** on, every later month starts from the month before's ending balance, so you only set it once. A month before your first starting balance shows "Set starting balance". Each budget keeps its own.
   - **Bills:** a summary card at the top (bills paid and money received, each with a bar in your colors), then your income and bills, with a search box and filters: **All, Unpaid, Paid, Overdue**. The dark round button in the search box switches to the weekly schedule, one card per week, opening on this week. Swipe through the weeks, and tap **Show list** to go back. This tab scrolls.
-  - **Spending:** what you have spent against each everyday budget, with filters: **All, Over budget, Within budget**.
+  - **Spending:** three tabs at the top. **Every month** is the everyday budgets that repeat, **One-time** is the costs that are just for the month on screen, and both show what you have spent against each budget, with filters: **All, Over budget, Within budget**. **Big costs** is for large costs paid in parts (see **Big costs** below).
   - **Insights:** expected income, planned spending and net for the month, the **Cash flow explorer** (see below), where the money goes, a six-month chart and a debt balance prediction.
   - **Settings:** automatic bills, loans and credit cards that follow your bills, and shortcuts to wallpaper and colors, budgets, sharing and backup.
   - The app remembers the tab, view and filters you were using, and which gauge card was in front.
@@ -41,6 +41,18 @@ When you add an item, the **Type** decides how it behaves. The Add screen explai
 If something is a fixed payment you tick off, a **Bill** is usually the better fit. Use everyday spending for money you spend a little at a time.
 
 **How often.** Bills and money in can repeat **every month**, **every week** or **every 2 weeks**. Monthly items use a due day of the month. Weekly and every-2-weeks items use a **first date** you pick and repeat from it, so a weekly paycheck that starts on a Friday lands on every Friday (4 or 5 times a month). Each one shows on the Bills tab, the cash flow and the gauges like any other bill, and you tick each one off. **Settings** and the bill details describe them in words, for example *Every Friday* or *Every 2 weeks*. Easy mode's **Add a bill** makes monthly bills only, but Easy mode shows and ticks weekly ones like the rest. Backup files and share links carry the setting, and the iPhone app reads it too.
+
+**Just this month.** Tick **Just December 2026** (it names the month on screen) on the Add screen for a one-time cost, such as a vet bill, a school trip or a car repair. The item shows in that month only, on every tab, and is gone the next month, so the Spending tab only lists what belongs to the month you are looking at. Settings describes it as *Just December 2026, on the 24th*. It works for bills, money in and everyday spending. Backups and share links carry it, and the iPhone app reads it too (its Spending tab also has swipe actions: right for +$10 or −$10, left for Edit or Delete).
+
+## Big costs
+
+For a large cost you pay in parts, such as a car repair. Open **Spending → Big costs** and tap **+ Add a big cost**: a name, the total and the due date.
+
+- **Add a payment** records what you paid and when, with an optional note such as *Deposit*. The amount starts at what is still to pay.
+- Each card shows *Part paid*, *Planned* or *Paid*, a bar, every payment with its date, and what is still to pay. The top card adds them up: planned, paid so far and still to pay.
+- **The cash flow follows it.** Each payment sits on the day you paid it, and what is still to pay sits on the due date (or today, once the due date has passed), so the waterfall, the explorer, the low-balance warnings and the health light all include it.
+- **Edit** changes the name, total or date, removes a payment, or deletes the big cost (it asks first).
+- A paid one stays on the tab as a record. Big costs are in backup files and in **Share with paid history**. **Share setup** keeps the big costs but leaves the payments out. The iPhone app reads and writes the same thing.
 
 ## Cash flow explorer and my chequing balance
 
@@ -69,7 +81,7 @@ You no longer have to type a payment. Link each loan or card to the bills you al
 
 ## Version number
 
-The app shows its version, for example **TapBudget version 34**, so you can tell which copy a phone is running. It is at the very bottom of the **Settings** page (below the privacy line), pinned at the bottom of the **menu** (hidden when the menu is collapsed to icons), and at the bottom of **More** in Easy mode. It is the same number as the cache name in `sw.js` (`tapbudget-v34`).
+The app shows its version, for example **TapBudget version 36**, so you can tell which copy a phone is running. It is at the very bottom of the **Settings** page (below the privacy line), pinned at the bottom of the **menu** (hidden when the menu is collapsed to icons), and at the bottom of **More** in Easy mode. It is the same number as the cache name in `sw.js` (`tapbudget-v36`).
 
 ## Easy mode
 
@@ -162,4 +174,4 @@ Tap the budget name under the greeting, or use the menu. **Menu → Manage budge
 ## Notes
 
 - Data lives in the browser on that device and is not encrypted. The budgets and settings are in localStorage. Each budget's look is in localStorage too. The wallpaper pictures are in IndexedDB, so they never take room from your budgets. A different phone or browser starts with the example until you Import.
-- Updating the app: re-upload the files that changed. Each time `index.html` changes, also change the cache name at the top of `sw.js` (for example `tapbudget-v34` to `tapbudget-v35`) so phones drop the old copy, and change `APP_VERSION` near the top of the script in `index.html` to the same number (`"35"`). That number is what the app shows as its version (see below). If a change doesn't appear, close and reopen the app.
+- Updating the app: re-upload the files that changed. Each time `index.html` changes, also change the cache name at the top of `sw.js` (for example `tapbudget-v36` to `tapbudget-v37`) so phones drop the old copy, and change `APP_VERSION` near the top of the script in `index.html` to the same number (`"37"`). That number is what the app shows as its version (see below). If a change doesn't appear, close and reopen the app.
